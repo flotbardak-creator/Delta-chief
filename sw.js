@@ -1,9 +1,9 @@
 // Flotbardak Старпом — работа без интернета.
 // При каждом обновлении вопросов увеличьте номер версии ниже.
-const VERSION = 'starpom-v1';
+const VERSION = 'starpom-v2';
 const FILES = [
   './', './index.html', './questions.js', './placards.js', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
