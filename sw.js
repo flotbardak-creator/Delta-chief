@@ -1,6 +1,6 @@
 // Flotbardak Старпом — работа без интернета.
 // При каждом обновлении вопросов увеличьте номер версии ниже.
-const VERSION = 'starpom-v3';
+const VERSION = 'starpom-v4';
 const FILES = [
   './', './index.html', './questions.js', './placards.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
