@@ -1,12 +1,11 @@
-// Flotbardak Старпом — работа без интернета.
-// При каждом обновлении вопросов увеличьте номер версии ниже.
-const VERSION = 'starpom-v4';
+// Delta Chief mate (Flotbardak) — работа без интернета.
+// При каждом обновлении файлов увеличьте номер версии ниже.
+const VERSION = 'starpom-v5';
 const FILES = [
   './', './index.html', './questions.js', './placards.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
 ];
 
-// Каждый файл сохраняется отдельно: если один не скачался, остальные всё равно сохранятся.
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(VERSION)
@@ -23,23 +22,27 @@ self.addEventListener('activate', e => {
   );
 });
 
+// Есть интернет — берём свежий файл с сайта (и сохраняем его).
+// Нет интернета или сеть не отвечает 4 секунды — берём сохранённый.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  const isPage = req.mode === 'navigate';
+  const key = isPage ? './index.html' : req;
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const isPage = req.mode === 'navigate';
-    const hit = await cache.match(req, {ignoreSearch: true}) ||
-                (isPage ? (await cache.match('./index.html')) || (await cache.match('./')) : undefined);
-    const net = fetch(req).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) cache.put(isPage ? './index.html' : req, res.clone());
+    const cached = async () => (await cache.match(key, {ignoreSearch: true})) ||
+                               (isPage ? await cache.match('./') : undefined);
+    const net = fetch(req, {cache: 'no-cache'}).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
     });
-    if (hit) { net.catch(() => {}); return hit; }
-    try { return await net; }
-    catch (err) {
-      const fallback = isPage ? await cache.match('./index.html') : undefined;
-      return fallback || Response.error();
-    }
+    const timeout = new Promise(r => setTimeout(r, 4000));
+    try {
+      const res = await Promise.race([net, timeout.then(() => { throw 0; })]);
+      if (res) return res;
+    } catch (_) {}
+    net.catch(() => {});
+    return (await cached()) || net.catch(() => Response.error());
   })());
 });
