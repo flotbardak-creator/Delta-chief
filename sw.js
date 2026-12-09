@@ -1,6 +1,7 @@
 // Delta Chief mate (Flotbardak) — работа без интернета.
 // При каждом обновлении файлов увеличьте номер версии ниже.
-const VERSION = 'starpom-v5';
+const PREFIX = 'delta-chief-';
+const VERSION = PREFIX + 'v6';
 const FILES = [
   './', './index.html', './questions.js', './placards.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
@@ -17,7 +18,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      // Удаляем только СВОИ старые версии. Кэши других приложений на этом же сайте не трогаем.
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && (k.startsWith(PREFIX) || k.startsWith('starpom-'))).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

@@ -210,12 +210,12 @@ app.innerHTML=`<section class="card"><h2>О программе</h2>
 <p>Версия 0.3: ${Q.length} вопросов (${TOPICS.join(", ")}). Темы взяты из перечней тестовых заданий для старших помощников, вопросы сформулированы заново, ответы проверены по действующим редакциям — МППСС-72, МАРПОЛ, Кодексу ПДНВ, резолюциям ИМО, МАМС, ИАМСАР. У каждого вопроса указан источник. Если правило менялось, в пояснении написано, как было раньше.</p>
 <p class="small" id="offst">Офлайн-режим: проверка…</p>
 <p class="small">Параметры экзамена (${EXAM.n} вопросов, ${EXAM.min} минут, порог ${EXAM.pass}%) условные. Прогресс хранится только в этом браузере.</p></section>`;
-(async()=>{const el=document.getElementById("offst");if(!el)return;try{const ok=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)&&(await caches.keys()).length>0&&!!(await caches.match("./index.html"));el.textContent=ok?"Офлайн-режим: готов ✓ — приложение работает без интернета":"Офлайн-режим: ещё не готов — откройте приложение при интернете и подождите 10 секунд"}catch(e){el.textContent="Офлайн-режим: недоступен в этом браузере"}})()}
+(async()=>{const el=document.getElementById("offst");if(!el)return;try{const ok=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)&&(await caches.keys()).some(k=>k.startsWith("delta-chief-"))&&!!(await caches.match(new URL("index.html",location.href).href));el.textContent=ok?"Офлайн-режим: готов ✓ — приложение работает без интернета":"Офлайн-режим: ещё не готов — откройте приложение при интернете и подождите 10 секунд"}catch(e){el.textContent="Офлайн-режим: недоступен в этом браузере"}})()}
 
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>({home,stats,set:setv,about})[b.dataset.go]());
 applyView();home();
 }
 </script>
-<script>try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}</script>
+<script>try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}</script>
 </body>
 </html>
